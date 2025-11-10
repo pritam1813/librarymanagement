@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Library Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 2px solid #dee2e6;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            background: #f8f9fa;
+            border: none;
+            font-size: 16px;
+            font-weight: 600;
+            color: #495057;
+            transition: all 0.3s;
+        }
+
+        .tab:hover {
+            background: #e9ecef;
+        }
+
+        .tab.active {
+            background: white;
+            color: #667eea;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .search-bar {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .search-bar input {
+            flex: 1;
+            padding: 12px 20px;
+            border: 2px solid #dee2e6;
+            border-radius: 10px;
+            font-size: 16px;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-warning {
+            background: #ffc107;
+            color: #000;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #495057;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+
+        .badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .badge-danger {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .badge-warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .stat-card h3 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .stat-card p {
+            opacity: 0.9;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📚 Library Management System</h1>
+            <p>Manage your library efficiently and effectively</p>
+            <button onclick="logout()"
+                style="position: absolute; top: 20px; right: 30px; padding: 10px 20px; background: rgba(255,255,255,0.2); border: 2px solid white; color: white; border-radius: 8px; cursor: pointer; font-weight: 600;">Logout</button>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('dashboard')">Dashboard</button>
+            <button class="tab" onclick="switchTab('books')">Books</button>
+            <button class="tab" onclick="switchTab('members')">Members</button>
+            <button class="tab" onclick="switchTab('transactions')">Transactions</button>
+        </div>
+
+        <div class="content">
+            <!-- Dashboard Tab -->
+            <div id="dashboard" class="tab-content active">
+                <h2>Dashboard</h2>
+                <div class="stats" id="stats"></div>
+            </div>
+
+            <!-- Books Tab -->
+            <div id="books" class="tab-content">
+                <h2>Books Management</h2>
+                <div class="search-bar">
+                    <input type="text" id="bookSearch" placeholder="Search books by title, author, or ISBN...">
+                    <button class="btn btn-primary" onclick="openBookModal()">Add New Book</button>
+                </div>
+                <table id="booksTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Title</th>
+                            <th>Author</th>
+                            <th>ISBN</th>
+                            <th>Category</th>
+                            <th>Total</th>
+                            <th>Available</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+            <!-- Members Tab -->
+            <div id="members" class="tab-content">
+                <h2>Members Management</h2>
+                <div class="search-bar">
+                    <input type="text" id="memberSearch" placeholder="Search members by name or email...">
+                    <button class="btn btn-primary" onclick="openMemberModal()">Add New Member</button>
+                </div>
+                <table id="membersTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+            <!-- Transactions Tab -->
+            <div id="transactions" class="tab-content">
+                <h2>Transactions</h2>
+                <button class="btn btn-primary" onclick="openTransactionModal()">New Borrow</button>
+                <table id="transactionsTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Book</th>
+                            <th>Member</th>
+                            <th>Borrow Date</th>
+                            <th>Due Date</th>
+                            <th>Return Date</th>
+                            <th>Status</th>
+                            <th>Fine</th>
+                            <th>Fine Paid</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Book Modal -->
+    <div id="bookModal" class="modal">
+        <div class="modal-content">
+            <h2 id="bookModalTitle">Add New Book</h2>
+            <form id="bookForm">
+                <input type="hidden" id="bookId">
+                <div class="form-group">
+                    <label>Title *</label>
+                    <input type="text" id="bookTitle" required>
+                </div>
+                <div class="form-group">
+                    <label>Author *</label>
+                    <input type="text" id="bookAuthor" required>
+                </div>
+                <div class="form-group">
+                    <label>ISBN *</label>
+                    <input type="text" id="bookISBN" required>
+                </div>
+                <div class="form-group">
+                    <label>Publisher</label>
+                    <input type="text" id="bookPublisher">
+                </div>
+                <div class="form-group">
+                    <label>Publication Year</label>
+                    <input type="number" id="bookYear">
+                </div>
+                <div class="form-group">
+                    <label>Category</label>
+                    <input type="text" id="bookCategory">
+                </div>
+                <div class="form-group">
+                    <label>Total Copies</label>
+                    <input type="number" id="bookTotal" value="1">
+                </div>
+                <div class="form-group">
+                    <label>Available Copies</label>
+                    <input type="number" id="bookAvailable" value="1">
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn" onclick="closeBookModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Member Modal -->
+    <div id="memberModal" class="modal">
+        <div class="modal-content">
+            <h2 id="memberModalTitle">Add New Member</h2>
+            <form id="memberForm">
+                <input type="hidden" id="memberId">
+                <div class="form-group">
+                    <label>Name *</label>
+                    <input type="text" id="memberName" required>
+                </div>
+                <div class="form-group">
+                    <label>Email *</label>
+                    <input type="email" id="memberEmail" required>
+                </div>
+                <div class="form-group">
+                    <label>Phone</label>
+                    <input type="text" id="memberPhone">
+                </div>
+                <div class="form-group">
+                    <label>Address</label>
+                    <textarea id="memberAddress" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Status</label>
+                    <select id="memberStatus">
+                        <option value="active">Active</option>
+                        <option value="inactive">Inactive</option>
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn" onclick="closeMemberModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Transaction Modal -->
+    <div id="transactionModal" class="modal">
+        <div class="modal-content">
+            <h2>New Book Borrow</h2>
+            <form id="transactionForm">
+                <div class="form-group">
+                    <label>Book *</label>
+                    <select id="transactionBook" required></select>
+                </div>
+                <div class="form-group">
+                    <label>Member *</label>
+                    <select id="transactionMember" required></select>
+                </div>
+                <div class="form-group">
+                    <label>Borrow Date *</label>
+                    <input type="date" id="borrowDate" required>
+                </div>
+                <div class="form-group">
+                    <label>Due Date *</label>
+                    <input type="date" id="dueDate" required>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn" onclick="closeTransactionModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Borrow</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Return Modal -->
+    <div id="returnModal" class="modal">
+        <div class="modal-content">
+            <h2>Return Book</h2>
+            <form id="returnForm">
+                <input type="hidden" id="returnTransactionId">
+                <div class="form-group">
+                    <label>Return Date *</label>
+                    <input type="date" id="returnDate" required>
+                </div>
+                <p id="fineWarning"
+                    style="color: #856404; background: #fff3cd; padding: 10px; border-radius: 5px; display: none; margin-top: 10px;">
+                </p>
+                <div class="form-actions">
+                    <button type="button" class="btn" onclick="closeReturnModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Confirm Return</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'api/';
+
+        async function checkAuth() {
+            try {
+                const response = await fetch(API_BASE + 'auth.php');
+                const result = await response.json();
+
+                if (!result.logged_in) {
+                    window.location.href = 'login.html';
+                    return false;
+                }
+
+                document.querySelector('.header p').textContent =
+                    `Welcome, ${result.user.full_name} | Manage your library efficiently`;
+
+                return true;
+            } catch (error) {
+                window.location.href = 'login.html';
+                return false;
+            }
+        }
+
+
+        function logout() {
+            fetch(API_BASE + 'auth.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'logout' })
+            }).then(() => {
+                window.location.href = 'login.html';
+            });
+        }
+
+
+        checkAuth();
+
+        // Tab switching
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+
+            if (tabName === 'dashboard') loadDashboard();
+            if (tabName === 'books') loadBooks();
+            if (tabName === 'members') loadMembers();
+            if (tabName === 'transactions') loadTransactions();
+        }
+
+        // Dashboard
+        async function loadDashboard() {
+            const books = await fetch(API_BASE + 'books.php').then(r => r.json());
+            const members = await fetch(API_BASE + 'members.php').then(r => r.json());
+            const transactions = await fetch(API_BASE + 'transactions.php').then(r => r.json());
+
+            const borrowed = transactions.filter(t => t.status === 'borrowed').length;
+            const available = books.reduce((sum, b) => sum + parseInt(b.available_copies), 0);
+
+            document.getElementById('stats').innerHTML = `
+                <div class="stat-card">
+                    <h3>${books.length}</h3>
+                    <p>Total Books</p>
+                </div>
+                <div class="stat-card">
+                    <h3>${available}</h3>
+                    <p>Available Books</p>
+                </div>
+                <div class="stat-card">
+                    <h3>${members.length}</h3>
+                    <p>Total Members</p>
+                </div>
+                <div class="stat-card">
+                    <h3>${borrowed}</h3>
+                    <p>Currently Borrowed</p>
+                </div>
+            `;
+        }
+
+        // Books
+        async function loadBooks(search = '') {
+            const url = search ? `${API_BASE}books.php?search=${search}` : `${API_BASE}books.php`;
+            const books = await fetch(url).then(r => r.json());
+            const tbody = document.querySelector('#booksTable tbody');
+            tbody.innerHTML = books.map(book => `
+                <tr>
+                    <td>${book.id}</td>
+                    <td>${book.title}</td>
+                    <td>${book.author}</td>
+                    <td>${book.isbn}</td>
+                    <td>${book.category}</td>
+                    <td>${book.total_copies}</td>
+                    <td>${book.available_copies}</td>
+                    <td>
+                        <button class="btn btn-warning" onclick="editBook(${book.id})">Edit</button>
+                        <button class="btn btn-danger" onclick="deleteBook(${book.id})">Delete</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        document.getElementById('bookSearch').addEventListener('input', (e) => {
+            loadBooks(e.target.value);
+        });
+
+        function openBookModal(id = null) {
+            document.getElementById('bookModal').style.display = 'block';
+            if (id) {
+                document.getElementById('bookModalTitle').textContent = 'Edit Book';
+                fetch(`${API_BASE}books.php?id=${id}`).then(r => r.json()).then(book => {
+                    document.getElementById('bookId').value = book.id;
+                    document.getElementById('bookTitle').value = book.title;
+                    document.getElementById('bookAuthor').value = book.author;
+                    document.getElementById('bookISBN').value = book.isbn;
+                    document.getElementById('bookPublisher').value = book.publisher;
+                    document.getElementById('bookYear').value = book.publication_year;
+                    document.getElementById('bookCategory').value = book.category;
+                    document.getElementById('bookTotal').value = book.total_copies;
+                    document.getElementById('bookAvailable').value = book.available_copies;
+                });
+            } else {
+                document.getElementById('bookModalTitle').textContent = 'Add New Book';
+                document.getElementById('bookForm').reset();
+            }
+        }
+
+        function closeBookModal() {
+            document.getElementById('bookModal').style.display = 'none';
+            document.getElementById('bookForm').reset();
+        }
+
+        document.getElementById('bookForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('bookId').value;
+            const data = {
+                id: id || undefined,
+                title: document.getElementById('bookTitle').value,
+                author: document.getElementById('bookAuthor').value,
+                isbn: document.getElementById('bookISBN').value,
+                publisher: document.getElementById('bookPublisher').value,
+                publication_year: document.getElementById('bookYear').value,
+                category: document.getElementById('bookCategory').value,
+                total_copies: document.getElementById('bookTotal').value,
+                available_copies: document.getElementById('bookAvailable').value
+            };
+
+            const method = id ? 'PUT' : 'POST';
+            await fetch(API_BASE + 'books.php', {
+                method: method,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+
+            closeBookModal();
+            loadBooks();
+        });
+
+        async function editBook(id) {
+            openBookModal(id);
+        }
+
+        async function deleteBook(id) {
+            if (confirm('Are you sure you want to delete this book?')) {
+                await fetch(`${API_BASE}books.php?id=${id}`, { method: 'DELETE' });
+                loadBooks();
+            }
+        }
+
+        // Members
+        async function loadMembers(search = '') {
+            const url = search ? `${API_BASE}members.php?search=${search}` : `${API_BASE}members.php`;
+            const members = await fetch(url).then(r => r.json());
+            const tbody = document.querySelector('#membersTable tbody');
+            tbody.innerHTML = members.map(member => `
+                <tr>
+                    <td>${member.id}</td>
+                    <td>${member.name}</td>
+                    <td>${member.email}</td>
+                    <td>${member.phone}</td>
+                    <td><span class="badge badge-${member.status === 'active' ? 'success' : 'danger'}">${member.status}</span></td>
+                    <td>
+                        <button class="btn btn-warning" onclick="editMember(${member.id})">Edit</button>
+                        <button class="btn btn-danger" onclick="deleteMember(${member.id})">Delete</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        document.getElementById('memberSearch').addEventListener('input', (e) => {
+            loadMembers(e.target.value);
+        });
+
+        function openMemberModal(id = null) {
+            document.getElementById('memberModal').style.display = 'block';
+            if (id) {
+                document.getElementById('memberModalTitle').textContent = 'Edit Member';
+                fetch(`${API_BASE}members.php?id=${id}`).then(r => r.json()).then(member => {
+                    document.getElementById('memberId').value = member.id;
+                    document.getElementById('memberName').value = member.name;
+                    document.getElementById('memberEmail').value = member.email;
+                    document.getElementById('memberPhone').value = member.phone;
+                    document.getElementById('memberAddress').value = member.address;
+                    document.getElementById('memberStatus').value = member.status;
+                });
+            } else {
+                document.getElementById('memberModalTitle').textContent = 'Add New Member';
+                document.getElementById('memberForm').reset();
+            }
+        }
+
+        function closeMemberModal() {
+            document.getElementById('memberModal').style.display = 'none';
+            document.getElementById('memberForm').reset();
+        }
+
+        document.getElementById('memberForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('memberId').value;
+            const data = {
+                id: id || undefined,
+                name: document.getElementById('memberName').value,
+                email: document.getElementById('memberEmail').value,
+                phone: document.getElementById('memberPhone').value,
+                address: document.getElementById('memberAddress').value,
+                status: document.getElementById('memberStatus').value
+            };
+
+            const method = id ? 'PUT' : 'POST';
+            await fetch(API_BASE + 'members.php', {
+                method: method,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+
+            closeMemberModal();
+            loadMembers();
+        });
+
+        async function editMember(id) {
+            openMemberModal(id);
+        }
+
+        async function deleteMember(id) {
+            if (confirm('Are you sure you want to delete this member?')) {
+                await fetch(`${API_BASE}members.php?id=${id}`, { method: 'DELETE' });
+                loadMembers();
+            }
+        }
+
+        // Transactions
+        async function loadTransactions() {
+            const transactions = await fetch(API_BASE + 'transactions.php').then(r => r.json());
+            const tbody = document.querySelector('#transactionsTable tbody');
+            tbody.innerHTML = transactions.map(t => {
+                const statusClass = t.status === 'borrowed' ? 'warning' : 'success';
+                const fineDisplay = t.fine_amount > 0 ? `${parseFloat(t.fine_amount).toFixed(2)}` : '-';
+
+                let finePaidBadge = '-';
+                if (t.fine_paid === 'yes') {
+                    finePaidBadge = '<span class="badge badge-success">Paid</span>';
+                } else if (t.fine_paid === 'no') {
+                    finePaidBadge = '<span class="badge badge-danger">Unpaid</span>';
+                }
+
+                let actions = '-';
+                if (t.status === 'borrowed') {
+                    actions = `<button class="btn btn-success" onclick="openReturnModal(${t.id}, '${t.due_date}')">Return</button>`;
+                } else if (t.fine_paid === 'no') {
+                    actions = `<button class="btn btn-warning" onclick="markFinePaid(${t.id})">Mark Paid</button>`;
+                }
+
+                return `
+            <tr>
+                <td>${t.id}</td>
+                <td>${t.book_title}</td>
+                <td>${t.member_name}</td>
+                <td>${t.borrow_date}</td>
+                <td>${t.due_date}</td>
+                <td>${t.return_date || '-'}</td>
+                <td><span class="badge badge-${statusClass}">${t.status}</span></td>
+                <td>${fineDisplay}</td>
+                <td>${finePaidBadge}</td>
+                <td>${actions}</td>
+            </tr>
+        `;
+            }).join('');
+        }
+
+        async function openTransactionModal() {
+            document.getElementById('transactionModal').style.display = 'block';
+
+            const books = await fetch(API_BASE + 'books.php').then(r => r.json());
+            const members = await fetch(API_BASE + 'members.php').then(r => r.json());
+
+            document.getElementById('transactionBook').innerHTML = books
+                .filter(b => b.available_copies > 0)
+                .map(b => `<option value="${b.id}">${b.title} (${b.available_copies} available)</option>`)
+                .join('');
+
+            document.getElementById('transactionMember').innerHTML = members
+                .filter(m => m.status === 'active')
+                .map(m => `<option value="${m.id}">${m.name}</option>`)
+                .join('');
+
+            // Set default dates
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('borrowDate').value = today;
+
+            // Set due date to 15 days from today
+            const dueDate = new Date();
+            dueDate.setDate(dueDate.getDate() + 15);
+            document.getElementById('dueDate').value = dueDate.toISOString().split('T')[0];
+        }
+
+        // Update borrow date changes due date automatically
+        document.addEventListener('DOMContentLoaded', function () {
+            const borrowDateInput = document.getElementById('borrowDate');
+            if (borrowDateInput) {
+                borrowDateInput.addEventListener('change', function () {
+                    const borrowDate = new Date(this.value);
+                    const dueDate = new Date(borrowDate);
+                    dueDate.setDate(dueDate.getDate() + 15);
+                    document.getElementById('dueDate').value = dueDate.toISOString().split('T')[0];
+                });
+            }
+        });
+
+        function closeTransactionModal() {
+            document.getElementById('transactionModal').style.display = 'none';
+            document.getElementById('transactionForm').reset();
+        }
+
+        document.getElementById('transactionForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const data = {
+                book_id: document.getElementById('transactionBook').value,
+                member_id: document.getElementById('transactionMember').value,
+                borrow_date: document.getElementById('borrowDate').value,
+                due_date: document.getElementById('dueDate').value
+            };
+
+            const result = await fetch(API_BASE + 'transactions.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            }).then(r => r.json());
+
+            if (result.success) {
+                closeTransactionModal();
+                loadTransactions();
+                alert('Book borrowed successfully!');
+            } else {
+                alert(result.message || 'Failed to borrow book');
+            }
+        });
+
+        // async function returnBook(id) {
+        //     if (confirm('Confirm book return?')) {
+        //         await fetch(API_BASE + 'transactions.php', {
+        //             method: 'PUT',
+        //             headers: { 'Content-Type': 'application/json' },
+        //             body: JSON.stringify({ id: id })
+        //         });
+        //         loadTransactions();
+        //     }
+        // }
+
+        // Return Modal Functions
+        function openReturnModal(transactionId, dueDate) {
+            document.getElementById('returnModal').style.display = 'block';
+            document.getElementById('returnTransactionId').value = transactionId;
+
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('returnDate').value = today;
+
+            // Calculate and show fine warning if overdue
+            calculateFineWarning(dueDate, today);
+        }
+
+        function closeReturnModal() {
+            document.getElementById('returnModal').style.display = 'none';
+            document.getElementById('returnForm').reset();
+            document.getElementById('fineWarning').style.display = 'none';
+        }
+
+        function calculateFineWarning(dueDate, returnDate) {
+            const due = new Date(dueDate);
+            const ret = new Date(returnDate);
+            const warningDiv = document.getElementById('fineWarning');
+
+            if (ret > due) {
+                const daysLate = Math.floor((ret - due) / (1000 * 60 * 60 * 24));
+                const fine = daysLate * 10;
+                warningDiv.textContent = `⚠️ Book is ${daysLate} day(s) overdue. Fine: ${fine.toFixed(2)}`;
+                warningDiv.style.display = 'block';
+            } else {
+                warningDiv.style.display = 'none';
+            }
+        }
+
+        // Update fine warning when return date changes
+        document.addEventListener('DOMContentLoaded', function () {
+            const returnDateInput = document.getElementById('returnDate');
+            if (returnDateInput) {
+                returnDateInput.addEventListener('change', function () {
+                    const dueDate = new Date(document.getElementById('returnTransactionId').value);
+                });
+            }
+        });
+
+        document.getElementById('returnForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const data = {
+                id: document.getElementById('returnTransactionId').value,
+                return_date: document.getElementById('returnDate').value
+            };
+
+            const result = await fetch(API_BASE + 'transactions.php', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            }).then(r => r.json());
+
+            if (result.success) {
+                closeReturnModal();
+                loadTransactions();
+                if (result.fine_amount > 0) {
+                    alert(`Book returned successfully! Fine amount: ${parseFloat(result.fine_amount).toFixed(2)}`);
+                } else {
+                    alert('Book returned successfully!');
+                }
+            } else {
+                alert(result.message || 'Failed to return book');
+            }
+        });
+
+        async function markFinePaid(transactionId) {
+            if (confirm('Mark this fine as paid?')) {
+                const result = await fetch(API_BASE + 'transactions.php', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        id: transactionId,
+                        action: 'mark_paid'
+                    })
+                }).then(r => r.json());
+
+                if (result.success) {
+                    loadTransactions();
+                    alert('Fine marked as paid!');
+                }
+            }
+        }
+
+        // Close modals on outside click
+        window.onclick = function (event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = 'none';
+            }
+        }
+
+        // Initial load
+        loadDashboard();
+    </script>
+</body>
+
+</html>
